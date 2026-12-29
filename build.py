@@ -5,10 +5,9 @@ import hashlib
 import io
 import json
 from pathlib import Path
-import shutil
+import subprocess
 import struct
 import tarfile
-import urllib.request
 import zipfile
 
 HERE = Path(__file__).resolve().parent
@@ -47,8 +46,9 @@ def download(cache, name):
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp = path.with_suffix(".partial")
         try:
-            with urllib.request.urlopen(item["url"], timeout=120) as src, tmp.open("wb") as out:
-                shutil.copyfileobj(src, out)
+            subprocess.run(["curl", "--disable", "--fail", "--silent", "--show-error",
+                            "--location", "--proto", "=https", "--max-time", "240",
+                            "--output", str(tmp), item["url"]], check=True)
             require(sha(tmp.read_bytes()) == item["sha256"], f"Unexpected download: {name}")
             tmp.replace(path)
         finally:

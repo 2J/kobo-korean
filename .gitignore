@@ -1,0 +1,9 @@
+.cache/
+.venv/
+dist/
+__pycache__/
+*.pyc
+*.ttf
+*.zip
+*.tgz
+.DS_Store
